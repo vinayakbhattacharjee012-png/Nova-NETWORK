@@ -19,6 +19,14 @@ interface DiscordTokenResponse {
   token_type: string;
 }
 
+interface DiscordGuildResponse {
+  id: string;
+  name: string;
+  icon?: string | null;
+  owner?: boolean;
+  permissions?: string;
+}
+
 interface DiscordUserResponse {
   id: string;
   username: string;
@@ -74,6 +82,14 @@ export async function GET(req: NextRequest) {
       ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`
       : null;
 
+    const guildsRes = await fetch('https://discord.com/api/users/@me/guilds', {
+      headers: { Authorization: `${tokenData.token_type} ${tokenData.access_token}` },
+      cache: 'no-store',
+    });
+    const discordGuilds = guildsRes.ok
+      ? ((await guildsRes.json()) as DiscordGuildResponse[])
+      : [];
+
     const supabase = getAdminSupabase()!;
     const adminIds = getAdminDiscordIds();
     const shouldBeAdmin = adminIds.has(discordUser.id);
@@ -120,6 +136,33 @@ export async function GET(req: NextRequest) {
         return NextResponse.redirect(`${appUrl}/login?error=database_error`);
       }
       userId = created.id;
+    }
+
+    // Cache only servers where this user is the owner or has Manage Server/Admin.
+    // The short-lived Discord access token is never sent to the browser or stored.
+    if (guildsRes.ok) {
+      const manageableGuilds = discordGuilds.filter((guild) => {
+        try {
+          const permissions = BigInt(guild.permissions || '0');
+          return Boolean(guild.owner) || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
+        } catch {
+          return Boolean(guild.owner);
+        }
+      });
+      await supabase.from('user_discord_guilds').delete().eq('user_id', userId);
+      if (manageableGuilds.length) {
+        await supabase.from('user_discord_guilds').upsert(
+          manageableGuilds.map((guild) => ({
+            user_id: userId,
+            discord_guild_id: guild.id,
+            name: guild.name,
+            icon: guild.icon ?? null,
+            can_manage: true,
+            refreshed_at: new Date().toISOString(),
+          })),
+          { onConflict: 'user_id,discord_guild_id' }
+        );
+      }
     }
 
     const sessionToken = signToken(
