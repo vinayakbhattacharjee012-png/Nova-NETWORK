@@ -10,7 +10,9 @@ This repository (`vinayakbhattacharjee012-png/Nova-NETWORK`) is completely separ
 - **User Dashboard**: Overview, My Servers, My Bots, Submit Listing, Analytics (Recharts), Notifications, Profile Settings, and Account Security.
 - **Admin Control Center**: Strictly RBAC-protected overview, Submission approval queue, Manage Listings, Reports queue, Categories, Users, Platform Announcements, and immutable Audit Logs.
 - **Supabase PostgreSQL Schema** ([`supabase/schema.sql`](supabase/schema.sql)): `users`, `categories`, `servers`, `bots`, `reviews`, `votes`, `reports`, `notifications`, `admin_logs`, `listing_analytics`, `announcements`, and `contact_messages` with indexes, triggers, and Row Level Security.
-- **Security Controls**: HMAC-SHA256 HTTP-only session cookies, server-side role/ownership verification, Zod payload validation, HTML sanitization, origin checks, duplicate submission protection, and sliding-window rate limiting.
+- **Security Controls**: HMAC-SHA256 HTTP-only session cookies, Discord OAuth state validation, server-side role/ownership verification, Zod payload validation, HTML sanitization, origin checks, duplicate submission protection, and sliding-window rate limiting.
+- **Discord Server Authorization**: OAuth requests `identify`, `email`, and `guilds`; NOVA caches only guilds where the signed-in user is owner or has Manage Server/Administrator permission. Server submissions are checked against this server-side cache before insertion. Discord access tokens are not stored or exposed to the browser.
+- **Creator Help Pages**: How It Works, Listing Guidelines, and FAQ.
 - **Zero Fake Data**: All platform statistics, counts, and rankings query live Supabase records and display honest empty states when unconfigured.
 
 ## Local Setup
@@ -28,7 +30,8 @@ This repository (`vinayakbhattacharjee012-png/Nova-NETWORK`) is completely separ
    ```bash
    npm run dev
    ```
-5. Deploy to **Vercel** by importing this repository and adding the same environment variables in Vercel Project Settings.
+5. In the Discord Developer Portal, add your production callback URL (`https://YOUR_DOMAIN/api/auth/callback`) to the OAuth2 Redirects list. Configure `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `NEXT_PUBLIC_APP_URL`, `SESSION_SECRET`, and the Supabase variables once in your hosting provider's server-side environment settings. Visitors never enter or manage these secrets.
+6. Deploy to your hosting provider. Keep all secrets server-side; never prefix them with `NEXT_PUBLIC_`.
 
 ## Commands
 
