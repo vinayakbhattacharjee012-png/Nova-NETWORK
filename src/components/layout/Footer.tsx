@@ -38,6 +38,7 @@ export function Footer() {
               <li><Link href="/categories" className="hover:text-white transition">Categories</Link></li>
               <li><Link href="/leaderboard" className="hover:text-white transition">Leaderboard</Link></li>
               <li><Link href="/search" className="hover:text-white transition">Search Directory</Link></li>
+              <li><Link href="/how-it-works" className="hover:text-white transition">How It Works</Link></li>
             </ul>
           </div>
 
@@ -59,6 +60,8 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li><Link href="/about" className="hover:text-white transition">About NOVA</Link></li>
+              <li><Link href="/guidelines" className="hover:text-white transition">Listing Guidelines</Link></li>
+              <li><Link href="/faq" className="hover:text-white transition">FAQ</Link></li>
               <li><Link href="/contact" className="hover:text-white transition">Contact</Link></li>
               <li><Link href="/terms" className="hover:text-white transition">Terms of Service</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition">Privacy Policy</Link></li>
