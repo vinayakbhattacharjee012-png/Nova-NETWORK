@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #05070e;
+  }
+
+  body {
+    @apply bg-void text-slate-100 antialiased selection:bg-nova-purple/40 selection:text-white;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Custom refined dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070a14;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e2949;
+    border-radius: 999px;
+    border: 2px solid #070a14;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #33426e;
+  }
+}
+
+@layer components {
+  .nova-panel {
+    @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-xl shadow-nova-card;
+  }
+
+  .nova-card {
+    @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-md transition-all duration-200 hover:border-surface-borderHover hover:bg-surface-elevated hover:shadow-nova-card-hover;
+  }
+
+  .nova-input {
+    @apply w-full rounded-xl border border-surface-border bg-navy-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-nova-purple/70 focus:outline-none focus:ring-2 focus:ring-nova-purple/20 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .nova-label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400;
+  }
+
+  .nova-grid-bg {
+    background-image: linear-gradient(to right, rgba(148, 163, 220, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 220, 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .nova-skeleton {
+    @apply rounded-lg bg-navy-800/70;
+    background-image: linear-gradient(
+      90deg,
+      rgba(21, 29, 54, 0.4) 0%,
+      rgba(49, 64, 110, 0.45) 50%,
+      rgba(21, 29, 54, 0.4) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
