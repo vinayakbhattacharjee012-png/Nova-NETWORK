@@ -15,7 +15,7 @@ export async function GET() {
     client_id: process.env.DISCORD_CLIENT_ID!,
     redirect_uri: getDiscordRedirectUri(),
     response_type: 'code',
-    scope: 'identify email',
+    scope: 'identify email guilds',
     state,
     prompt: 'consent',
   });

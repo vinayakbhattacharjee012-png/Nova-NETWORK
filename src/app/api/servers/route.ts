@@ -61,6 +61,21 @@ export async function POST(req: NextRequest) {
   }
 
   const data = parsed.data;
+  if (!data.guild_id) {
+    return NextResponse.json({ error: 'Select a Discord server you own or manage before submitting.' }, { status: 400 });
+  }
+
+  const { data: verifiedGuild } = await supabase
+    .from('user_discord_guilds')
+    .select('discord_guild_id, name')
+    .eq('user_id', user.id)
+    .eq('discord_guild_id', data.guild_id)
+    .eq('can_manage', true)
+    .maybeSingle();
+
+  if (!verifiedGuild) {
+    return NextResponse.json({ error: 'You must be the server owner or have Manage Server permission to submit this server. Sign in again to refresh Discord permissions.' }, { status: 403 });
+  }
 
   // Duplicate protection by guild_id or invite_url
   if (data.guild_id) {
@@ -97,7 +112,7 @@ export async function POST(req: NextRequest) {
     .insert({
       slug,
       guild_id: data.guild_id,
-      name: sanitizeText(data.name),
+      name: sanitizeText(verifiedGuild.name),
       short_description: sanitizeText(data.short_description),
       description: sanitizeText(data.description),
       invite_url: data.invite_url,

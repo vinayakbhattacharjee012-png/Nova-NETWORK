@@ -3,70 +3,52 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: dark;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    background-color: #05070e;
-  }
-
+  :root { color-scheme: dark; }
+  html { scroll-behavior: smooth; background-color: #05070e; }
   body {
     @apply bg-void text-slate-100 antialiased selection:bg-nova-purple/40 selection:text-white;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
-
-  /* Custom refined dark scrollbar */
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #070a14;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #1e2949;
-    border-radius: 999px;
-    border: 2px solid #070a14;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #33426e;
-  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #070a14; }
+  ::-webkit-scrollbar-thumb { background: #1e2949; border: 2px solid #070a14; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #33426e; }
+  :focus-visible { outline: 2px solid rgba(167, 139, 250, .9); outline-offset: 3px; }
 }
 
 @layer components {
-  .nova-panel {
-    @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-xl shadow-nova-card;
-  }
-
-  .nova-card {
-    @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-md transition-all duration-200 hover:border-surface-borderHover hover:bg-surface-elevated hover:shadow-nova-card-hover;
-  }
-
-  .nova-input {
-    @apply w-full rounded-xl border border-surface-border bg-navy-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-nova-purple/70 focus:outline-none focus:ring-2 focus:ring-nova-purple/20 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .nova-label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400;
-  }
-
+  .nova-panel { @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-xl shadow-nova-card; }
+  .nova-card { @apply rounded-2xl border border-surface-border bg-surface backdrop-blur-md transition-all duration-200 hover:border-surface-borderHover hover:bg-surface-elevated hover:shadow-nova-card-hover; }
+  .nova-input { @apply w-full rounded-xl border border-surface-border bg-navy-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-nova-purple/70 focus:outline-none focus:ring-2 focus:ring-nova-purple/20 disabled:cursor-not-allowed disabled:opacity-50; }
+  .nova-label { @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400; }
   .nova-grid-bg {
-    background-image: linear-gradient(to right, rgba(148, 163, 220, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 220, 0.045) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(148, 163, 220, .045) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 220, .045) 1px, transparent 1px);
     background-size: 48px 48px;
   }
-
   .nova-skeleton {
     @apply rounded-lg bg-navy-800/70;
-    background-image: linear-gradient(
-      90deg,
-      rgba(21, 29, 54, 0.4) 0%,
-      rgba(49, 64, 110, 0.45) 50%,
-      rgba(21, 29, 54, 0.4) 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.6s linear infinite;
+    background-image: linear-gradient(90deg, rgba(21, 29, 54, .4) 0%, rgba(49, 64, 110, .45) 50%, rgba(21, 29, 54, .4) 100%);
+    background-size: 200% 100%; animation: shimmer 1.6s linear infinite;
   }
+  .nova-eyebrow { @apply inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-violet-300; }
+  .nova-gradient-text { background: linear-gradient(105deg, #c4b5fd 0%, #8b7bff 42%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nova-search-shell { border: 1px solid rgba(196, 181, 253, .2); border-radius: 1rem; background: rgba(12, 16, 32, .82); box-shadow: 0 18px 60px -28px rgba(124, 92, 255, .55), inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter: blur(18px); }
+  .nova-button-primary { background: linear-gradient(110deg, #7857f6 0%, #5b6cf6 55%, #3d8eea 100%); box-shadow: 0 8px 28px -12px rgba(113, 91, 246, .8), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
+  .nova-button-primary:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 14px 34px -14px rgba(113, 91, 246, .9); }
+  .nova-hero-wash { background: radial-gradient(ellipse 55% 48% at 76% 18%, rgba(104, 75, 230, .22), transparent 72%), radial-gradient(ellipse 45% 38% at 10% 12%, rgba(38, 116, 207, .12), transparent 75%), linear-gradient(180deg, rgba(9, 12, 27, .35), transparent 90%); }
+  .nova-showcase { background: linear-gradient(145deg, rgba(26, 31, 62, .96), rgba(10, 14, 29, .98) 62%, rgba(12, 22, 39, .98)); }
+  .nova-showcase-glow { background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(139, 92, 246, .2), transparent 75%); }
+  .nova-orbit { position: absolute; border: 1px solid rgba(167, 139, 250, .12); border-radius: 9999px; pointer-events: none; }
+  .nova-orbit-one { inset: -8% -10%; transform: rotate(-17deg); }
+  .nova-orbit-two { inset: 5% -16%; transform: rotate(19deg); border-color: rgba(103, 232, 249, .1); }
+  .nova-metrics-grid { border: 1px solid rgba(255,255,255,.09); background: linear-gradient(110deg, rgba(17, 22, 43, .92), rgba(10, 15, 29, .9)); box-shadow: 0 25px 70px -50px rgba(0,0,0,.9); }
+  .nova-feature-card { border: 1px solid rgba(255,255,255,.08); background: linear-gradient(145deg, rgba(18, 23, 43, .78), rgba(10, 14, 27, .72)); transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+  .nova-feature-card:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.28); background: linear-gradient(145deg, rgba(27, 30, 59, .88), rgba(10, 16, 31, .82)); }
+  .nova-category-card { border: 1px solid rgba(255,255,255,.075); background: rgba(16, 21, 39, .62); transition: border-color .2s ease, background .2s ease; }
+  .nova-category-card:hover { border-color: rgba(139,92,246,.32); background: rgba(29, 30, 60, .62); }
+  .nova-cta { border: 1px solid rgba(167,139,250,.22); background: radial-gradient(ellipse 55% 100% at 100% 0%, rgba(124,92,255,.2), transparent 70%), linear-gradient(120deg, rgba(21,25,51,.98), rgba(10,15,29,.98)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
