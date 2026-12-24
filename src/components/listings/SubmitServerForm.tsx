@@ -1,17 +1,34 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { Category } from '@/types/database';
 import { parseCsvList } from '@/lib/utils';
 
+interface ManagedGuild { discord_guild_id: string; name: string; icon: string | null; }
+
 export function SubmitServerForm({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdSlug, setCreatedSlug] = useState<string | null>(null);
+  const [guilds, setGuilds] = useState<ManagedGuild[]>([]);
+  const [guildsLoading, setGuildsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/discord/guilds', { cache: 'no-store' })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load Discord servers.');
+        if (active) setGuilds(data.guilds ?? []);
+      })
+      .catch((err: Error) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setGuildsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const [form, setForm] = useState({
     name: '',
@@ -78,29 +95,18 @@ export function SubmitServerForm({ categories }: { categories: Category[] }) {
 
   return (
     <form onSubmit={handleSubmit} className="nova-panel space-y-6 p-6 sm:p-8">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label className="nova-label">Server Name *</label>
-          <input
-            required
-            minLength={2}
-            maxLength={100}
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="e.g. Cloud Engineers Hub"
-            className="nova-input"
-          />
-        </div>
-        <div>
-          <label className="nova-label">Discord Server ID (Optional)</label>
-          <input
-            pattern="[0-9]{17,20}"
-            value={form.guild_id}
-            onChange={(e) => setForm({ ...form, guild_id: e.target.value })}
-            placeholder="17-20 digit snowflake ID"
-            className="nova-input font-mono"
-          />
-        </div>
+      <div>
+        <label className="nova-label">Choose a Discord Server *</label>
+        <select required value={form.guild_id} disabled={guildsLoading || guilds.length === 0}
+          onChange={(e) => {
+            const selected = guilds.find((guild) => guild.discord_guild_id === e.target.value);
+            setForm({ ...form, guild_id: e.target.value, name: selected?.name ?? "" });
+          }} className="nova-input">
+          <option value="">{guildsLoading ? "Loading your manageable servers…" : guilds.length ? "Select a server you manage" : "No manageable servers found"}</option>
+          {guilds.map((guild) => <option key={guild.discord_guild_id} value={guild.discord_guild_id}>{guild.name}</option>)}
+        </select>
+        <p className="mt-2 text-xs text-slate-500">Only servers where your Discord account is the owner or has Manage Server permission appear here.</p>
+        {!guildsLoading && guilds.length === 0 && <a href="/api/auth/discord" className="mt-3 inline-flex text-xs font-semibold text-nova-violet hover:text-white">Reconnect Discord and refresh server access</a>}
       </div>
 
       <div>
