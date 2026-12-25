@@ -18,6 +18,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   profile_fetch_failed: 'Failed to load your Discord profile.',
   account_banned: 'This account has been suspended from NOVA NETWORK.',
   database_error: 'Could not persist your account. Verify Supabase schema is applied.',
+  access_denied: 'Discord sign-in was cancelled.',
   oauth_failed: 'Unexpected error during Discord authentication.',
 };
 

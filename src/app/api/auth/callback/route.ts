@@ -1,9 +1,9 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getAdminDiscordIds,
   getAppUrl,
-  getDiscordRedirectUri,
-  isDiscordOAuthConfigured,
+  getDiscordOAuthConfig,
   isSupabaseAdminConfigured,
 } from '@/lib/env';
 import {
@@ -35,46 +35,65 @@ interface DiscordUserResponse {
   email?: string | null;
 }
 
-export async function GET(req: NextRequest) {
-  const appUrl = getAppUrl();
+function redirectWithError(appUrl: string, code: string): NextResponse {
+  const res = NextResponse.redirect(`${appUrl}/login?error=${encodeURIComponent(code)}`);
+  res.cookies.delete(OAUTH_STATE_COOKIE_NAME);
+  return res;
+}
 
-  if (!isDiscordOAuthConfigured() || !isSupabaseAdminConfigured()) {
-    return NextResponse.redirect(`${appUrl}/login?error=missing_config`);
+function statesMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export async function GET(req: NextRequest) {
+  const config = getDiscordOAuthConfig();
+  const appUrl = config?.appUrl ?? getAppUrl();
+
+  if (!config || !isSupabaseAdminConfigured()) {
+    return redirectWithError(appUrl, 'missing_config');
+  }
+
+  const oauthError = req.nextUrl.searchParams.get('error');
+  if (oauthError) {
+    return redirectWithError(appUrl, oauthError === 'access_denied' ? 'access_denied' : 'oauth_failed');
   }
 
   const code = req.nextUrl.searchParams.get('code');
   const state = req.nextUrl.searchParams.get('state');
   const storedState = req.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
 
-  if (!code || !state || !storedState || state !== storedState) {
-    return NextResponse.redirect(`${appUrl}/login?error=invalid_state`);
+  if (!code || !state || !storedState || !statesMatch(state, storedState)) {
+    return redirectWithError(appUrl, 'invalid_state');
   }
 
   try {
     // Exchange authorization code for access token (server-side only)
-    const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
+    const tokenRes = await fetch(config.tokenEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: process.env.DISCORD_CLIENT_ID!,
-        client_secret: process.env.DISCORD_CLIENT_SECRET!,
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
         grant_type: 'authorization_code',
         code,
-        redirect_uri: getDiscordRedirectUri(),
+        redirect_uri: config.redirectUri,
       }),
     });
 
     if (!tokenRes.ok) {
-      return NextResponse.redirect(`${appUrl}/login?error=token_exchange_failed`);
+      return redirectWithError(appUrl, 'token_exchange_failed');
     }
 
     const tokenData = (await tokenRes.json()) as DiscordTokenResponse;
-    const userRes = await fetch('https://discord.com/api/users/@me', {
+    const userRes = await fetch(config.userEndpoint, {
       headers: { Authorization: `${tokenData.token_type} ${tokenData.access_token}` },
     });
 
     if (!userRes.ok) {
-      return NextResponse.redirect(`${appUrl}/login?error=profile_fetch_failed`);
+      return redirectWithError(appUrl, 'profile_fetch_failed');
     }
 
     const discordUser = (await userRes.json()) as DiscordUserResponse;

@@ -1,26 +1,18 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { getAppUrl, getDiscordRedirectUri, isDiscordOAuthConfigured } from '@/lib/env';
+import { buildDiscordAuthorizeUrl, getAppUrl, getDiscordOAuthConfig } from '@/lib/env';
 import { OAUTH_STATE_COOKIE_NAME } from '@/lib/auth';
 
 export async function GET() {
-  if (!isDiscordOAuthConfigured()) {
-    return NextResponse.redirect(
-      `${getAppUrl()}/login?error=discord_not_configured`
-    );
+  const config = getDiscordOAuthConfig();
+  if (!config) {
+    return NextResponse.redirect(`${getAppUrl()}/login?error=discord_not_configured`);
   }
 
   const state = crypto.randomBytes(24).toString('hex');
-  const params = new URLSearchParams({
-    client_id: process.env.DISCORD_CLIENT_ID!,
-    redirect_uri: getDiscordRedirectUri(),
-    response_type: 'code',
-    scope: 'identify email guilds',
-    state,
-    prompt: 'consent',
-  });
+  const authorizeUrl = buildDiscordAuthorizeUrl(config, state);
 
-  const res = NextResponse.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
+  const res = NextResponse.redirect(authorizeUrl);
   res.cookies.set(OAUTH_STATE_COOKIE_NAME, state, {
     httpOnly: true,
     sameSite: 'lax',
