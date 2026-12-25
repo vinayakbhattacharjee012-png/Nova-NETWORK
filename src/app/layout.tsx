@@ -4,6 +4,7 @@ import './globals.css';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { AnnouncementBanner } from '@/components/layout/AnnouncementBanner';
+import { CustomCursorGlow, MotionProvider } from '@/components/motion/NovaMotion';
 import { getCurrentUser } from '@/lib/auth';
 import { getActiveAnnouncements } from '@/lib/supabase/queries';
 
@@ -51,11 +52,14 @@ export default async function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
     >
       <body className="min-h-screen flex flex-col bg-void font-sans text-slate-100 overflow-x-hidden">
-        <div className="pointer-events-none fixed inset-0 -z-10 bg-nova-radial" />
-        <AnnouncementBanner announcement={announcements[0] ?? null} />
-        <Navbar user={user} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <MotionProvider>
+          <div className="pointer-events-none fixed inset-0 -z-10 bg-nova-radial" />
+          <CustomCursorGlow />
+          <AnnouncementBanner announcement={announcements[0] ?? null} />
+          <Navbar user={user} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

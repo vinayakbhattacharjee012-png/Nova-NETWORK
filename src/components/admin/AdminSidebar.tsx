@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Activity,
+  BarChart3,
   CheckSquare,
   Flag,
   FolderTree,
   LayoutDashboard,
   Megaphone,
   Server,
+  Settings,
   Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -22,8 +24,10 @@ const ITEMS = [
   { href: '/admin/reports', label: 'Reports', icon: Flag },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/analytics', label: 'Website Analytics', icon: BarChart3 },
   { href: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/admin/logs', label: 'Audit Logs', icon: Activity },
+  { href: '/admin/settings', label: 'System Settings', icon: Settings },
 ];
 
 export function AdminSidebar() {

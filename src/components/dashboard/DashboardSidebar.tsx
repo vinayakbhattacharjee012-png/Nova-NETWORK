@@ -7,22 +7,28 @@ import {
   BarChart3,
   Bell,
   Bot,
+  History,
   LayoutDashboard,
+  Link2,
   Lock,
   PlusCircle,
   Server,
   Settings,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
+  { href: '/dashboard/profile', label: 'Profile', icon: User },
   { href: '/dashboard/servers', label: 'My Servers', icon: Server },
   { href: '/dashboard/bots', label: 'My Bots', icon: Bot },
   { href: '/dashboard/submit', label: 'Submit Listing', icon: PlusCircle },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/dashboard/activity', label: 'Activity History', icon: History },
   { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+  { href: '/dashboard/connections', label: 'Connected Accounts', icon: Link2 },
   { href: '/dashboard/settings', label: 'Profile Settings', icon: Settings },
   { href: '/dashboard/security', label: 'Account Security', icon: Lock },
 ];

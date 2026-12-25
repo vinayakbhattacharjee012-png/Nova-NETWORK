@@ -2,12 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
+  BarChart3,
   Bot,
   Compass,
-  Globe2,
-  Layers3,
+  Layers,
+  Megaphone,
   Search,
   Server,
   ShieldCheck,
@@ -17,213 +16,453 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { getBots, getCategories, getPlatformStats, getServers } from '@/lib/supabase/queries';
+import {
+  getActiveAnnouncements,
+  getBots,
+  getCategories,
+  getPlatformStats,
+  getServers,
+} from '@/lib/supabase/queries';
 import { ServerCard } from '@/components/listings/ServerCard';
 import { BotCard } from '@/components/listings/BotCard';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { formatNumber } from '@/lib/utils';
+import {
+  AmbientBackdrop,
+  AnimatedCounter,
+  Reveal,
+  SectionDivider,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/NovaMotion';
+import { formatRelativeTime } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
-const pillars = [
-  { icon: ShieldCheck, title: 'Trust-first discovery', description: 'Clear listing status, moderation workflows, and safer community discovery.' },
-  { icon: TrendingUp, title: 'Meaningful growth', description: 'Give creators useful signals through real views, votes, and reviews.' },
-  { icon: Layers3, title: 'One connected ecosystem', description: 'Explore communities and the tools that help them thrive.' },
-];
-
 export default async function HomePage() {
-  const [stats, trendingServers, trendingBots, categories] = await Promise.all([
+  const [stats, trendingServers, trendingBots, categories, announcements] = await Promise.all([
     getPlatformStats(),
     getServers({ sort: 'trending', pageSize: 6 }),
     getBots({ sort: 'trending', pageSize: 6 }),
     getCategories(),
+    getActiveAnnouncements(),
   ]);
 
-  const metrics = [
-    { label: 'Servers listed', value: stats.serversCount, icon: Server },
-    { label: 'Bots discovered', value: stats.botsCount, icon: Bot },
-    { label: 'Community votes', value: stats.totalVotes, icon: Zap },
-    { label: 'Reviews shared', value: stats.totalReviews, icon: Users },
+  const services = [
+    {
+      icon: Server,
+      title: 'Community Discovery',
+      desc: 'Searchable, moderated Discord server directory with tags, verification badges, and honest rankings.',
+      href: '/servers',
+    },
+    {
+      icon: Bot,
+      title: 'Bot Ecosystem',
+      desc: 'Showcase Discord bots with commands, features, OAuth2 invite URLs, and developer profiles.',
+      href: '/bots',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Trust & Moderation',
+      desc: 'Server-side approval queues, community reporting, rate-limited voting, and immutable audit logs.',
+      href: '/guidelines',
+    },
+    {
+      icon: BarChart3,
+      title: 'Creator Analytics',
+      desc: 'Real-time views, invite clicks, upvotes, and reviews inside a dedicated creator dashboard.',
+      href: '/dashboard/analytics',
+    },
+  ];
+
+  const roadmapPreview = [
+    { phase: 'Phase 1 · Live', title: 'Core Directory & Discord OAuth2', status: 'Completed' },
+    { phase: 'Phase 2 · Live', title: 'UI/UX 2.0, Trust Hub & Creator Tools', status: 'Completed' },
+    { phase: 'Phase 3 · Next', title: 'Webhook Events & Verified Guild Sync', status: 'In Progress' },
+    { phase: 'Phase 4 · Planned', title: 'Developer API v1 & Embed Widgets', status: 'Planned' },
   ];
 
   return (
-    <div className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] nova-hero-wash" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 nova-grid-bg opacity-30" />
+    <div className="relative">
+      {/* Cinematic Hero */}
+      <section className="relative overflow-hidden border-b border-surface-border/60">
+        <AmbientBackdrop />
 
-      <section className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-24 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:pb-24 lg:pt-28">
-        <div className="animate-slide-up">
-          <Badge variant="purple" className="mb-6 gap-2 px-3 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
-            The Discord discovery network
-          </Badge>
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <Badge variant="purple" className="mb-5 px-3 py-1">
+              <Sparkles className="h-3 w-3" />
+              NOVA NETWORK · UI/UX 2.0
+            </Badge>
 
-          <h1 className="max-w-3xl font-display text-[2.8rem] font-bold leading-[1.04] tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.35rem]">
-            Find your next
-            <span className="nova-gradient-text block">online universe.</span>
-          </h1>
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Discover the next generation of{' '}
+              <span className="bg-gradient-to-r from-nova-violet via-nova-purple to-nova-cyan bg-clip-text text-transparent">
+                Discord communities &amp; bots
+              </span>
+            </h1>
 
-          <p className="mt-7 max-w-xl text-base leading-8 text-slate-400 sm:text-lg">
-            Explore exceptional Discord servers, discover useful bots, and help great communities get noticed.
-            One network. Endless places to belong.
-          </p>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+              A verified, high-trust digital platform where server owners, bot developers, and
+              communities connect, grow, and measure real engagement.
+            </p>
 
-          <form action="/search" method="GET" className="nova-search-shell mt-9 flex max-w-2xl flex-col gap-2 p-2 sm:flex-row">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-              <input
-                type="search"
-                name="q"
-                aria-label="Search servers and bots"
-                placeholder="Search communities, bots, tags..."
-                className="h-12 w-full bg-transparent pl-12 pr-4 text-sm text-white outline-none placeholder:text-slate-500"
-              />
+            {/* Hero Search */}
+            <form
+              action="/search"
+              method="GET"
+              className="mx-auto mt-9 flex max-w-xl flex-col gap-2.5 sm:flex-row"
+            >
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Search servers, bots, tags, or features..."
+                  className="nova-input h-12 pl-11 pr-4"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-nova-purple to-nova-blue px-6 text-sm font-semibold text-white shadow-nova-glow transition hover:brightness-110 active:scale-[0.98]"
+              >
+                Explore
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+
+            {/* Primary & Secondary Quick CTAs */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-400">
+              <Link href="/servers" className="inline-flex items-center gap-1.5 hover:text-white transition">
+                <Server className="h-3.5 w-3.5 text-nova-violet" />
+                Browse Servers
+              </Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/bots" className="inline-flex items-center gap-1.5 hover:text-white transition">
+                <Bot className="h-3.5 w-3.5 text-nova-blue" />
+                Browse Bots
+              </Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/projects" className="inline-flex items-center gap-1.5 hover:text-white transition">
+                <Layers className="h-3.5 w-3.5 text-nova-cyan" />
+                Projects
+              </Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/dashboard/submit" className="inline-flex items-center gap-1.5 hover:text-white transition">
+                <Zap className="h-3.5 w-3.5 text-amber-400" />
+                Submit Your Project
+              </Link>
             </div>
-            <button type="submit" className="nova-button-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-white">
-              Start exploring <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
+          </Reveal>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-slate-400">
-            <Link href="/servers" className="inline-flex items-center gap-2 transition hover:text-white"><Server className="h-4 w-4 text-violet-300" /> Explore servers</Link>
-            <Link href="/bots" className="inline-flex items-center gap-2 transition hover:text-white"><Bot className="h-4 w-4 text-cyan-300" /> Discover bots</Link>
-            <Link href="/submit/server" className="inline-flex items-center gap-2 transition hover:text-white"><ArrowUpRight className="h-4 w-4 text-blue-300" /> List your community</Link>
-          </div>
-
-          <div className="mt-10 flex items-center gap-3 border-t border-white/[0.08] pt-6">
-            <div className="flex -space-x-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#080b16] bg-violet-500/25 text-violet-200"><Users className="h-3.5 w-3.5" /></span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#080b16] bg-blue-500/25 text-blue-200"><Bot className="h-3.5 w-3.5" /></span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#080b16] bg-cyan-500/25 text-cyan-200"><Globe2 className="h-3.5 w-3.5" /></span>
-            </div>
-            <p className="text-xs leading-5 text-slate-500">Made for server owners, bot developers<br className="sm:hidden" /> and curious explorers.</p>
-          </div>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-[530px] animate-fade-in lg:ml-auto">
-          <div aria-hidden="true" className="nova-orbit nova-orbit-one" />
-          <div aria-hidden="true" className="nova-orbit nova-orbit-two" />
-          <div className="nova-showcase relative overflow-hidden rounded-[2rem] border border-white/[0.12] p-5 shadow-[0_35px_100px_-35px_rgba(89,72,220,.55)] sm:p-7">
-            <div aria-hidden="true" className="absolute inset-0 nova-showcase-glow" />
-            <div className="relative">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.08] text-white"><Sparkles className="h-4 w-4" /></div>
-                  <div><p className="text-sm font-semibold text-white">NOVA Explorer</p><p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">Discover something new</p></div>
+          {/* Animated Live Database Stats — never fabricated */}
+          <StaggerGroup className="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Approved Servers', value: stats.serversCount },
+              { label: 'Approved Bots', value: stats.botsCount },
+              { label: 'Verified Upvotes', value: stats.totalVotes },
+              { label: 'Community Reviews', value: stats.totalReviews },
+            ].map((item) => (
+              <StaggerItem key={item.label}>
+                <div className="nova-panel px-5 py-4 text-center border-surface-border/80 transition hover:border-nova-purple/40">
+                  <p className="font-display text-2xl font-bold text-white">
+                    <AnimatedCounter value={item.value} />
+                  </p>
+                  <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    {item.label}
+                  </p>
                 </div>
-                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-2.5 py-1 text-[10px] font-semibold text-emerald-300">LIVE DIRECTORY</span>
-              </div>
-
-              <div className="mt-7 rounded-2xl border border-white/[0.09] bg-[#090d1c]/75 p-4 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <div><p className="text-xs text-slate-500">Your next community</p><p className="mt-1 font-display text-xl font-semibold text-white">Starts with a search.</p></div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-400/10 text-violet-200"><Compass className="h-5 w-5" /></div>
-                </div>
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <Link href="/servers" className="group rounded-xl border border-violet-300/15 bg-violet-400/[0.07] p-4 transition hover:border-violet-300/40 hover:bg-violet-400/[0.12]">
-                    <Server className="h-5 w-5 text-violet-200" />
-                    <p className="mt-5 text-sm font-semibold text-white">Communities</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Find your people</p>
-                    <ArrowUpRight className="mt-3 h-4 w-4 text-violet-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                  <Link href="/bots" className="group rounded-xl border border-cyan-300/15 bg-cyan-400/[0.06] p-4 transition hover:border-cyan-300/40 hover:bg-cyan-400/[0.11]">
-                    <Bot className="h-5 w-5 text-cyan-200" />
-                    <p className="mt-5 text-sm font-semibold text-white">Discord bots</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Find your next tool</p>
-                    <ArrowUpRight className="mt-3 h-4 w-4 text-cyan-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300"><BadgeCheck className="h-5 w-5" /></div>
-                <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-white">Built around real listings</p><p className="mt-1 text-[11px] leading-5 text-slate-500">Live platform data. Transparent discovery. No invented rankings.</p></div>
-                <ShieldCheck className="h-4 w-4 shrink-0 text-slate-500" />
-              </div>
-              <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4 text-[10px] uppercase tracking-[0.18em] text-slate-600">
-                <span>Discover · Connect · Grow</span><span className="font-mono">NOVA / 001</span>
-              </div>
-            </div>
-          </div>
-          <div className="pointer-events-none absolute -right-4 top-16 hidden rounded-xl border border-white/10 bg-[#11172a]/90 px-3 py-2 shadow-xl backdrop-blur-xl sm:block">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-200"><ShieldCheck className="h-3.5 w-3.5 text-emerald-300" /> Trust-led platform</div>
-          </div>
-          <div className="pointer-events-none absolute -bottom-4 -left-5 hidden rounded-xl border border-white/10 bg-[#11172a]/90 px-3 py-2 shadow-xl backdrop-blur-xl sm:block">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-200"><Sparkles className="h-3.5 w-3.5 text-violet-300" /> Made to be explored</div>
-          </div>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="nova-metrics-grid grid grid-cols-2 overflow-hidden rounded-2xl sm:grid-cols-4">
-          {metrics.map((metric, index) => {
-            const Icon = metric.icon;
-            return (
-              <div key={metric.label} className={`relative px-5 py-6 sm:px-7 ${index ? 'border-l border-white/[0.07]' : ''}`}>
-                <div className="flex items-center gap-2 text-slate-500"><Icon className="h-3.5 w-3.5" /><span className="text-[10px] font-semibold uppercase tracking-[0.16em]">{metric.label}</span></div>
-                <p className="mt-3 font-display text-3xl font-bold tracking-tight text-white">{formatNumber(metric.value)}</p>
+      <div className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-6 lg:px-8">
+        {/* About Nova overview */}
+        <Reveal>
+          <section className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-nova-violet">
+                About NOVA NETWORK
+              </p>
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-white sm:text-3xl">
+                Built for real communities, not inflated numbers
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400">
+                NOVA NETWORK combines a curated Discord directory, secure Discord OAuth2
+                authentication, and transparent moderation pipelines so owners and developers can
+                grow with credibility.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  href="/about"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-surface-border bg-navy-900/80 px-4 text-xs font-medium text-slate-200 hover:border-nova-purple/40 hover:text-white transition"
+                >
+                  Learn About Nova
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/vision"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-nova-violet hover:text-white transition"
+                >
+                  Our Vision
+                </Link>
               </div>
-            );
-          })}
-        </div>
-        {!stats.configured && (
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-xs text-amber-100/80">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-            <p><strong className="font-semibold text-amber-200">Database setup required.</strong> Live directory metrics will appear after Supabase is configured. No demo numbers are shown.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {services.map((svc) => {
+                const Icon = svc.icon;
+                return (
+                  <Link key={svc.title} href={svc.href} className="nova-card p-4 space-y-2">
+                    <Icon className="h-4 w-4 text-nova-cyan" />
+                    <p className="font-display text-sm font-semibold text-white">{svc.title}</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{svc.desc}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        </Reveal>
+
+        <SectionDivider />
+
+        {/* Trending Servers */}
+        <section className="space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-nova-violet">
+                <TrendingUp className="h-3.5 w-3.5" />
+                Live Directory
+              </div>
+              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                Trending Servers
+              </h2>
+            </div>
+            <Link
+              href="/servers"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition"
+            >
+              View all servers
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
+
+          {trendingServers.items.length === 0 ? (
+            <EmptyState
+              icon={<Server className="h-6 w-6" />}
+              title="No approved servers yet"
+              description="NOVA NETWORK displays real submitted communities only. Be the first owner to submit your Discord server for review."
+              actionLabel="Submit a Server"
+              actionHref="/submit/server"
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {trendingServers.items.map((server) => (
+                <ServerCard key={server.id} server={server} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Trending Bots */}
+        <section className="space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-300">
+                <Bot className="h-3.5 w-3.5" />
+                Developer Ecosystem
+              </div>
+              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                Trending Bots
+              </h2>
+            </div>
+            <Link
+              href="/bots"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition"
+            >
+              View all bots
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {trendingBots.items.length === 0 ? (
+            <EmptyState
+              icon={<Bot className="h-6 w-6" />}
+              title="No approved bots yet"
+              description="Developer submissions appear here once reviewed by moderators. Share your Discord bot with the NOVA NETWORK."
+              actionLabel="Submit a Bot"
+              actionHref="/submit/bot"
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {trendingBots.items.map((bot) => (
+                <BotCard key={bot.id} bot={bot} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Categories preview */}
+        {categories.length > 0 && (
+          <section className="space-y-6">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-nova-cyan">
+                  <Compass className="h-3.5 w-3.5" />
+                  Taxonomy
+                </div>
+                <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Browse by Category
+                </h2>
+              </div>
+              <Link
+                href="/categories"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition"
+              >
+                All categories
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {categories.slice(0, 8).map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={cat.kind === 'bot' ? `/bots?category=${cat.slug}` : `/servers?category=${cat.slug}`}
+                  className="nova-card p-4"
+                >
+                  <p className="font-display text-sm font-semibold text-white">{cat.name}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-slate-400">{cat.description}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
 
-      <div className="mx-auto max-w-7xl space-y-24 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <section className="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
-          <div>
-            <p className="nova-eyebrow"><Sparkles className="h-3.5 w-3.5" /> The NOVA difference</p>
-            <h2 className="mt-4 max-w-md font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">Discovery should feel <span className="nova-gradient-text">effortless.</span></h2>
-          </div>
-          <p className="max-w-2xl text-sm leading-7 text-slate-400 lg:justify-self-end">Whether you are building a community or searching for your next favorite corner of Discord, NOVA gives you a cleaner way to find what matters.</p>
+        <SectionDivider />
+
+        {/* Latest Announcements & Roadmap Preview */}
+        <section className="grid gap-8 lg:grid-cols-2">
+          <Reveal>
+            <div className="nova-panel h-full p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="inline-flex items-center gap-2 font-display text-lg font-semibold text-white">
+                  <Megaphone className="h-4 w-4 text-nova-violet" />
+                  Latest Announcements
+                </h2>
+                <Link href="/announcements" className="text-xs text-nova-violet hover:underline">
+                  View all
+                </Link>
+              </div>
+              {announcements.length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  No active announcements right now. Check the{' '}
+                  <Link href="/changelog" className="text-nova-violet hover:underline">
+                    changelog
+                  </Link>{' '}
+                  for recent platform updates.
+                </p>
+              ) : (
+                <div className="divide-y divide-surface-border/60">
+                  {announcements.map((a) => (
+                    <div key={a.id} className="py-3 first:pt-0 last:pb-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-medium text-white">{a.title}</p>
+                        <span className="text-[11px] text-slate-500">
+                          {formatRelativeTime(a.created_at)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-400">{a.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="nova-panel h-full p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="inline-flex items-center gap-2 font-display text-lg font-semibold text-white">
+                  <Sparkles className="h-4 w-4 text-nova-cyan" />
+                  Roadmap Preview
+                </h2>
+                <Link href="/roadmap" className="text-xs text-nova-cyan hover:underline">
+                  Full roadmap
+                </Link>
+              </div>
+              <div className="space-y-2.5">
+                {roadmapPreview.map((r) => (
+                  <div
+                    key={r.phase}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-surface-border/60 bg-navy-950/60 px-3.5 py-2.5"
+                  >
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        {r.phase}
+                      </p>
+                      <p className="text-xs font-medium text-white">{r.title}</p>
+                    </div>
+                    <Badge
+                      variant={
+                        r.status === 'Completed'
+                          ? 'success'
+                          : r.status === 'In Progress'
+                            ? 'purple'
+                            : 'neutral'
+                      }
+                    >
+                      {r.status}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
-          {pillars.map((item, index) => {
-            const Icon = item.icon;
-            return <div key={item.title} className="nova-feature-card group rounded-2xl p-6">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-300/[0.08] text-violet-200 transition group-hover:scale-105"><Icon className="h-5 w-5" /></div>
-              <p className="mt-6 text-base font-semibold text-white">{item.title}</p>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{item.description}</p>
-              <span className="mt-6 block font-mono text-[10px] tracking-[0.2em] text-slate-700">0{index + 1} / NOVA PRINCIPLE</span>
-            </div>;
-          })}
-        </section>
-
-        <section className="space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="nova-eyebrow"><TrendingUp className="h-3.5 w-3.5" /> Community pulse</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white">Trending servers</h2><p className="mt-2 text-sm text-slate-500">Communities gaining attention across the network.</p></div>
-            <Link href="/servers" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-violet-300/30 hover:text-white">Explore all servers <ArrowUpRight className="h-4 w-4" /></Link>
-          </div>
-          {trendingServers.items.length === 0 ? <EmptyState icon={<Server className="h-6 w-6" />} title="Your next community starts here" description="There are no approved server listings yet. Be among the first to introduce a community to NOVA." actionLabel="Submit a Server" actionHref="/submit/server" /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{trendingServers.items.map((server) => <ServerCard key={server.id} server={server} />)}</div>}
-        </section>
-
-        <section className="space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="nova-eyebrow"><Bot className="h-3.5 w-3.5" /> Developer spotlight</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white">Bots worth knowing</h2><p className="mt-2 text-sm text-slate-500">Discover tools that make Discord communities better.</p></div>
-            <Link href="/bots" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-300/30 hover:text-white">Explore all bots <ArrowUpRight className="h-4 w-4" /></Link>
-          </div>
-          {trendingBots.items.length === 0 ? <EmptyState icon={<Bot className="h-6 w-6" />} title="No bots listed just yet" description="Bot developers can introduce their projects to the NOVA ecosystem." actionLabel="Submit a Bot" actionHref="/submit/bot" /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{trendingBots.items.map((bot) => <BotCard key={bot.id} bot={bot} />)}</div>}
-        </section>
-
-        {categories.length > 0 && <section className="space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="nova-eyebrow"><Compass className="h-3.5 w-3.5" /> Find your corner</p><h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white">Explore by interest</h2></div><Link href="/categories" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 transition hover:text-white">All categories <ArrowRight className="h-4 w-4" /></Link></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{categories.slice(0, 8).map((cat) => <Link key={cat.id} href={cat.kind === 'bot' ? `/bots?category=${cat.slug}` : `/servers?category=${cat.slug}`} className="nova-category-card group rounded-xl p-4"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-slate-200 transition group-hover:text-white">{cat.name}</span><ArrowUpRight className="h-4 w-4 text-slate-600 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-300" /></div><p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">{cat.description}</p></Link>)}</div>
-        </section>}
-
-        <section className="nova-cta relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-14">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full bg-violet-500/20 blur-[100px]" />
-          <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div className="max-w-2xl"><p className="nova-eyebrow"><Trophy className="h-3.5 w-3.5" /> Your community belongs here</p><h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">Give your project a place to be discovered.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-slate-400">Create a listing for your Discord server or bot and connect with people who are looking for exactly what you have built.</p></div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col"><Link href="/submit/server" className="nova-button-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white">List a server <ArrowRight className="h-4 w-4" /></Link><Link href="/submit/bot" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08]">List a bot <Bot className="h-4 w-4" /></Link></div>
-          </div>
-        </section>
+        {/* Community CTA */}
+        <Reveal>
+          <section className="nova-panel relative overflow-hidden p-8 sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-nova-blue/15 blur-[90px]" />
+            <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-xl">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-nova-cyan">
+                  <Users className="h-3.5 w-3.5" />
+                  Join the Ecosystem
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  Ready to launch your community on NOVA?
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  List your Discord server or bot, climb the live leaderboard, and track real
+                  engagement from one unified dashboard.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/submit/server"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-nova-purple to-nova-blue px-5 text-sm font-semibold text-white shadow-nova-glow hover:brightness-110"
+                >
+                  List Your Server
+                </Link>
+                <Link
+                  href="/community"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-surface-border bg-navy-850/90 px-5 text-sm font-medium text-slate-100 hover:border-nova-purple/40"
+                >
+                  Community Hub
+                </Link>
+                <Link
+                  href="/leaderboard"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium text-slate-300 hover:text-white"
+                >
+                  <Trophy className="h-4 w-4 text-amber-400" />
+                  Leaderboard
+                </Link>
+              </div>
+            </div>
+          </section>
+        </Reveal>
       </div>
     </div>
   );
