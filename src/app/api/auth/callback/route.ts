@@ -113,14 +113,19 @@ export async function GET(req: NextRequest) {
     const adminIds = getAdminDiscordIds();
     const shouldBeAdmin = adminIds.has(discordUser.id);
 
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from('users')
       .select('id, role, is_banned')
       .eq('discord_id', discordUser.id)
       .maybeSingle();
 
+    if (lookupError) {
+      console.error('[auth/callback] users lookup failed:', lookupError.code, lookupError.message);
+      return redirectWithError(appUrl, 'database_error');
+    }
+
     if (existing?.is_banned) {
-      return NextResponse.redirect(`${appUrl}/login?error=account_banned`);
+      return redirectWithError(appUrl, 'account_banned');
     }
 
     let userId: string;
@@ -135,10 +140,17 @@ export async function GET(req: NextRequest) {
       if (shouldBeAdmin && existing.role !== 'admin') {
         updates.role = 'admin';
       }
-      await supabase.from('users').update(updates).eq('id', existing.id);
+      const { error: updateError } = await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', existing.id);
+      if (updateError) {
+        console.error('[auth/callback] users update failed:', updateError.code, updateError.message);
+        return redirectWithError(appUrl, 'database_error');
+      }
       userId = existing.id;
     } else {
-      const { data: created, error } = await supabase
+      const { data: created, error: insertError } = await supabase
         .from('users')
         .insert({
           discord_id: discordUser.id,
@@ -151,36 +163,67 @@ export async function GET(req: NextRequest) {
         .select('id')
         .single();
 
-      if (error || !created) {
-        return NextResponse.redirect(`${appUrl}/login?error=database_error`);
+      if (insertError) {
+        // Recover gracefully from concurrent sign-in duplicate key (23505)
+        if (insertError.code === '23505') {
+          const { data: refetched } = await supabase
+            .from('users')
+            .select('id, is_banned')
+            .eq('discord_id', discordUser.id)
+            .maybeSingle();
+          if (refetched && !refetched.is_banned) {
+            userId = refetched.id;
+          } else {
+            console.error('[auth/callback] users insert duplicate recovery failed:', insertError.code, insertError.message);
+            return redirectWithError(appUrl, 'database_error');
+          }
+        } else {
+          console.error('[auth/callback] users insert failed:', insertError.code, insertError.message);
+          return redirectWithError(appUrl, 'database_error');
+        }
+      } else if (!created) {
+        return redirectWithError(appUrl, 'database_error');
+      } else {
+        userId = created.id;
       }
-      userId = created.id;
     }
 
     // Cache only servers where this user is the owner or has Manage Server/Admin.
     // The short-lived Discord access token is never sent to the browser or stored.
     if (guildsRes.ok) {
-      const manageableGuilds = discordGuilds.filter((guild) => {
-        try {
-          const permissions = BigInt(guild.permissions || '0');
-          return Boolean(guild.owner) || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
-        } catch {
-          return Boolean(guild.owner);
+      try {
+        const manageableGuilds = discordGuilds.filter((guild) => {
+          try {
+            const permissions = BigInt(guild.permissions || '0');
+            return Boolean(guild.owner) || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
+          } catch {
+            return Boolean(guild.owner);
+          }
+        });
+        const { error: deleteGuildsError } = await supabase
+          .from('user_discord_guilds')
+          .delete()
+          .eq('user_id', userId);
+        if (deleteGuildsError) {
+          console.warn('[auth/callback] user_discord_guilds delete skipped:', deleteGuildsError.code, deleteGuildsError.message);
+        } else if (manageableGuilds.length) {
+          const { error: upsertGuildsError } = await supabase.from('user_discord_guilds').upsert(
+            manageableGuilds.map((guild) => ({
+              user_id: userId,
+              discord_guild_id: guild.id,
+              name: guild.name,
+              icon: guild.icon ?? null,
+              can_manage: true,
+              refreshed_at: new Date().toISOString(),
+            })),
+            { onConflict: 'user_id,discord_guild_id' }
+          );
+          if (upsertGuildsError) {
+            console.warn('[auth/callback] user_discord_guilds upsert skipped:', upsertGuildsError.code, upsertGuildsError.message);
+          }
         }
-      });
-      await supabase.from('user_discord_guilds').delete().eq('user_id', userId);
-      if (manageableGuilds.length) {
-        await supabase.from('user_discord_guilds').upsert(
-          manageableGuilds.map((guild) => ({
-            user_id: userId,
-            discord_guild_id: guild.id,
-            name: guild.name,
-            icon: guild.icon ?? null,
-            can_manage: true,
-            refreshed_at: new Date().toISOString(),
-          })),
-          { onConflict: 'user_id,discord_guild_id' }
-        );
+      } catch (guildCacheError) {
+        console.warn('[auth/callback] guild cache sync error:', guildCacheError);
       }
     }
 
