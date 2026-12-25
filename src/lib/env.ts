@@ -9,9 +9,13 @@ function cleanEnvValue(value: string | undefined): string {
 function normalizeHttpUrl(raw: string | undefined): string | null {
   const cleaned = cleanEnvValue(raw);
   if (!cleaned) return null;
+  if (/your[-_]|example\.com|placeholder|[<>]/i.test(cleaned)) return null;
   try {
     const parsed = new URL(cleaned);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const host = parsed.hostname.toLowerCase();
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
+    if (!isLocal && !host.includes('.')) return null;
     parsed.hash = '';
     return parsed.toString().replace(/\/+$/, '');
   } catch {
