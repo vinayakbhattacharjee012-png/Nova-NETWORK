@@ -112,6 +112,26 @@ create table if not exists public.division_announcements (
   created_at timestamptz not null default now()
 );
 
+-- Seed the launch division without overwriting administrator edits.
+insert into public.games (slug, name, tagline, description, status, sort_order)
+values (
+  'blox-fruits',
+  'Blox Fruits',
+  'Competitive play and community, powered by NOVA.',
+  'NOVA Blox Fruits is the launch division for organized community activities, teams and future tournaments.',
+  'published',
+  1
+)
+on conflict (slug) do nothing;
+
+insert into public.divisions (game_id, slug, name, focus, description, recruitment_open, status)
+select g.id, 'blox-fruits', 'NOVA Blox Fruits', 'Competitive + Community',
+  'An international Blox Fruits community focused on team organization, fair competition, events and player development.',
+  false, 'published'
+from public.games g
+where g.slug = 'blox-fruits'
+on conflict (slug) do nothing;
+
 create index if not exists divisions_game_id_idx on public.divisions(game_id);
 create index if not exists teams_division_id_idx on public.teams(division_id);
 create index if not exists team_members_team_id_idx on public.team_members(team_id);
