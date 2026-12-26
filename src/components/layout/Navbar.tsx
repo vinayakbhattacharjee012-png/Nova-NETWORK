@@ -7,6 +7,7 @@ import {
   Bot,
   ChevronDown,
   Compass,
+  Gamepad2,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -28,6 +29,7 @@ export function Navbar({ user }: { user: UserProfile | null }) {
   const [query, setQuery] = useState('');
 
   const navLinks = [
+    { href: '/gaming', label: 'Gaming', icon: Gamepad2 },
     { href: '/servers', label: 'Servers', icon: Server },
     { href: '/bots', label: 'Bots', icon: Bot },
     { href: '/categories', label: 'Categories', icon: Compass },
