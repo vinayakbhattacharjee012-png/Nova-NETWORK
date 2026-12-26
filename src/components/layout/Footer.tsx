@@ -33,6 +33,8 @@ export function Footer() {
               Discovery
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+              <li><Link href="/gaming" className="hover:text-white transition">Gaming Divisions</Link></li>
+              <li><Link href="/gaming/blox-fruits" className="hover:text-white transition">NOVA Blox Fruits</Link></li>
               <li><Link href="/servers" className="hover:text-white transition">Explore Servers</Link></li>
               <li><Link href="/bots" className="hover:text-white transition">Explore Bots</Link></li>
               <li><Link href="/categories" className="hover:text-white transition">Categories</Link></li>
