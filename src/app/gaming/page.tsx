@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Gamepad2, ShieldCheck, Trophy, Users, Zap } from 'lucide-react';
+import { ArrowRight, Gamepad2, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
