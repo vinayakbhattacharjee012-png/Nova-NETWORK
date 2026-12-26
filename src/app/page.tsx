@@ -5,6 +5,7 @@ import {
   BarChart3,
   Bot,
   Compass,
+  Gamepad2,
   Layers,
   Megaphone,
   Search,
@@ -54,6 +55,12 @@ export default async function HomePage() {
       title: 'Community Discovery',
       desc: 'Searchable, moderated Discord server directory with tags, verification badges, and honest rankings.',
       href: '/servers',
+    },
+    {
+      icon: Gamepad2,
+      title: 'Gaming & Esports',
+      desc: 'Explore NOVA gaming divisions, competitive teams, community events, and tournaments.',
+      href: '/gaming',
     },
     {
       icon: Bot,
